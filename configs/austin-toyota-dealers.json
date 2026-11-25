@@ -1,0 +1,212 @@
+{
+  "zip": "78701",
+  "roster": "Seed roster of Toyota franchises based on Toyota's dealer locator for Central Texas and the western Houston area. Distances use 2025 Census ZCTA internal points.",
+  "dealers": [
+    {
+      "name": "AutoNation Toyota South Austin",
+      "zip": "78745",
+      "distance_miles": 5.5,
+      "website": "https://www.autonationtoyotasouthaustin.com",
+      "aliases": []
+    },
+    {
+      "name": "Group 1 Toyota North Austin",
+      "zip": "78758",
+      "distance_miles": 8.4,
+      "website": "https://www.group1toyotanorthaustin.com",
+      "aliases": [
+        "Toyota of North Austin",
+        "Charles Maund Toyota"
+      ]
+    },
+    {
+      "name": "Round Rock Toyota",
+      "zip": "78664",
+      "distance_miles": 17.2,
+      "website": "https://www.roundrocktoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Toyota of Cedar Park",
+      "zip": "78641",
+      "distance_miles": 22.1,
+      "website": "https://www.toyotaofcedarpark.com",
+      "aliases": []
+    },
+    {
+      "name": "Lost Pines Toyota",
+      "zip": "78602",
+      "distance_miles": 26.4,
+      "website": "https://www.lostpinestoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "San Marcos Toyota",
+      "zip": "78666",
+      "distance_miles": 30.5,
+      "website": "https://www.sanmarcostoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Toyota of Killeen",
+      "zip": "76543",
+      "distance_miles": 59.3,
+      "website": "https://www.toyotaofkilleen.com",
+      "aliases": []
+    },
+    {
+      "name": "Don Ringler Toyota",
+      "zip": "76502",
+      "distance_miles": 60.8,
+      "website": "https://www.donringlertoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Toyota of Waco",
+      "zip": "76712",
+      "distance_miles": 91.4,
+      "website": "https://www.toyotaofwaco.com",
+      "aliases": []
+    },
+    {
+      "name": "Vic Vaughan Toyota of Boerne",
+      "zip": "78006",
+      "distance_miles": 64.1,
+      "website": "https://www.toyotaofboerne.com",
+      "aliases": [
+        "Toyota of Boerne"
+      ]
+    },
+    {
+      "name": "Shottenkirk Toyota San Antonio",
+      "zip": "78232",
+      "distance_miles": 64.3,
+      "website": "https://www.shottenkirktoyotasanantonio.com",
+      "aliases": [
+        "Alamo Toyota"
+      ]
+    },
+    {
+      "name": "Universal Toyota",
+      "zip": "78233",
+      "distance_miles": 61.9,
+      "website": "https://www.universaltoyota.com",
+      "aliases": [
+        "Red McCombs Universal Toyota"
+      ]
+    },
+    {
+      "name": "Red McCombs Toyota",
+      "zip": "78249",
+      "distance_miles": 71.4,
+      "website": "https://www.redmccombstoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Cavender Toyota",
+      "zip": "78238",
+      "distance_miles": 76.1,
+      "website": "https://www.cavendertoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "North Park Toyota of San Antonio",
+      "zip": "78211",
+      "distance_miles": 81.1,
+      "website": "https://www.northparktoyota.com",
+      "aliases": [
+        "North Park Toyota"
+      ]
+    },
+    {
+      "name": "Bryan College Station Toyota",
+      "zip": "77802",
+      "distance_miles": 88.8,
+      "website": "https://www.bcstoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Tegeler Toyota",
+      "zip": "77833",
+      "distance_miles": 79.7,
+      "website": "https://www.tegelertoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Toyota of Katy",
+      "zip": "77450",
+      "distance_miles": 125.4,
+      "website": "https://www.toyotaofkaty.com",
+      "aliases": []
+    },
+    {
+      "name": "Don McGill Toyota",
+      "zip": "77079",
+      "distance_miles": 132.4,
+      "website": "https://www.donmcgilltoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Joe Myers Toyota",
+      "zip": "77065",
+      "distance_miles": 130.0,
+      "website": "https://www.joemyerstoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Fred Haas Toyota Country",
+      "zip": "77070",
+      "distance_miles": 131.2,
+      "website": "https://www.fredhaastoyotacountry.com",
+      "aliases": []
+    },
+    {
+      "name": "Group 1 Toyota Fort Bend",
+      "zip": "77469",
+      "distance_miles": 133.6,
+      "website": "https://www.group1toyotafortbend.com",
+      "aliases": [
+        "Fort Bend Toyota"
+      ]
+    },
+    {
+      "name": "Group 1 Toyota Southwest Houston",
+      "zip": "77074",
+      "distance_miles": 139.2,
+      "website": "https://www.group1toyotasouthwesthouston.com",
+      "aliases": [
+        "Sterling McCall Toyota"
+      ]
+    },
+    {
+      "name": "Gullo Toyota of Conroe",
+      "zip": "77304",
+      "distance_miles": 132.9,
+      "website": "https://www.gullotoyota.com",
+      "aliases": [
+        "Gullo Toyota"
+      ]
+    },
+    {
+      "name": "Huntsville Toyota",
+      "zip": "77340",
+      "distance_miles": 134.4,
+      "website": "https://www.huntsvilletoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Stewart Toyota",
+      "zip": "75110",
+      "distance_miles": 144.4,
+      "website": "https://www.stewarttoyota.com",
+      "aliases": []
+    },
+    {
+      "name": "Toyota of Victoria",
+      "zip": "77904",
+      "distance_miles": 103.3,
+      "website": "https://www.toyotaofvictoria.com",
+      "aliases": []
+    }
+  ]
+}

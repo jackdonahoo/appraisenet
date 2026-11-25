@@ -248,6 +248,47 @@ appraisenet train-production && appraisenet serve   # POST /predict
 pytest -q                                   # everything runs on synthetic data
 ```
 
+## Find truck deals around Austin
+
+From the repo root with Python 3.10 or later, run a live search for new and used Toyota Tacomas and Tundras advertised below $41,000 within 150 miles of downtown Austin (ZIP 78701). The default uses [AutosXchange](https://autos-xchange.com/developers) and [CarChat](https://carchat.io/agents). Neither public source requires an account, API key, or payment card.
+
+```bash
+PYTHONPATH=src python3 -m appraisenet.cli deals --report data/austin-deals-latest.json
+```
+
+Add `--condition new` for new trucks, `--sort newest` for listings first observed by this repo since earlier runs, or `--sort price` for lowest advertised price. Other useful filters include `--condition used`, `--model Tacoma`, `--max-mileage`, `--radius`, `--zip`, and `--budget`. Without prior runs, first-observed dates can tie. AutosXchange requests the newest provider listings first. The local SQLite history tracks first and last observations and the last price change for each VIN and dealer. Use `--no-history` for a read-only run.
+
+### Coverage and listing evidence
+
+- AutosXchange caps a model and condition query at four pages of 25. The coverage report records the returned count, provider total, and failures or truncation. If a wider search hits the page cap, the search also checks within 100 miles and combines the results by VIN.
+- The Austin Toyota franchise roster is based on the [Toyota dealer locator](https://www.toyota.com/dealers/). CarChat queries dealers it can identify and checks up to eight unpriced VINs per dealer and model by default, prioritizing SR and SR5. Use `--price-checks 20` for a deeper, slower pass. The report lists dealers with no match, failed requests, and VINs still missing a price. Roster distances are straight-line approximations using Census ZIP-area points.
+- The optional TxDMV roster audits which licensed locations were represented by a matching dealer name and ZIP. An unmatched license means the search could not associate it with an under-budget listing. It can reflect no matching inventory, a name mismatch, or a coverage gap. The state file includes dealers of many brands, and some postal ZIPs have no Census point. Refresh the roster with the free public downloads:
+
+  ```bash
+  uv run --no-project --with xlrd python scripts/refresh_austin_dealer_roster.py
+  ```
+
+- The first four displayed listings receive additional evidence checks by default. The tool rechecks the exact AutosXchange listing in VIN history and looks for a link to the dealer listing. On dealer domains in the roster, it checks for structured data with the exact VIN, price, and published availability. Some dealer sites block automated checks or omit these fields. Provider and dealer-page checks are reported separately. Even a page marked in stock can change before a visit. Use `--verify 0` to skip rechecks.
+- The value sort uses the provider's published comparison for AutosXchange. For CarChat new trucks, it uses a median when the sampled listings include at least three other VINs matching year, trim, and the first eight VIN characters. Some dealers omit condition, price, mileage, or vehicle history. Listings with insufficient comparable prices remain visible. The value sort places listings explicitly marked salvage, rebuilt, or branded below the rest. A provider flag that a vehicle history report exists does not establish its contents. Use `--links` to open public marketplace searches and dealer directories for additional inventory.
+
+### Deal ratings
+
+Each result has a 1–100 shopping score and a confidence label. The default shows only scores of **91/100 or higher** in the terminal and JSON report. Use `--min-score 1` to see all rated listings. The default value sort puts higher scores first. Market price against comparable trucks accounts for 60% of the score. Model year and mileage each account for 12%, budget fit accounts for 8%, and preferred trim and upgrades each account for 4%. Comparable prices come from the existing market benchmark, which uses the truck's model and, when supported by the source, its trim, condition, and other specifications. The score gives more credit to newer model years and to lower mileage relative to the truck's age. Sparse market samples move toward a neutral score, and a listing without a benchmark has low confidence and a maximum score of 69. A reported branded title caps the score at 40.
+
+```bash
+PYTHONPATH=src python3 -m appraisenet.cli deals --score-details --prefer-trim "TRD Off-Road" --prefer-upgrade "Tow Package"
+```
+
+Preferences are optional and repeatable. An upgrade only earns points when the source or CSV lists it and it matches a preference. Missing evidence contributes neutral points. Live sources often omit equipment, so the ratings make no assumptions about installed upgrades. Use `--score-details` for the component scores. JSON reports include the weights, each component, confidence, and any matched upgrades or caps. Treat the score as a comparison aid, with the listed price, history, and written quote as separate evidence.
+
+### Out-the-door quotes and local inventory
+
+The $41,000 default is an advertised-price limit. Save a dealer's written all-in quote as `vin,dealer,out_the_door,quoted_on,valid_through` in a local CSV, using ISO dates and the dealer name shown in results. Add `--quotes data/quotes.csv --otd-budget 41000` to display only matches with a valid written quote strictly below that all-in cap. The code keeps this quote filter separate from the asking-price cap, which can be adjusted independently. Unquoted listings show that an out-the-door quote is needed.
+
+To rank a local listings CSV, run `PYTHONPATH=src python3 -m appraisenet.cli deals --input data/austin-trucks.csv`. Input columns are `vin,year,make,model,trim,drivetrain,price,mileage,distance_miles`, with optional `dealer,url,condition,dealer_zip,title_status,accident_history,upgrades`. Separate upgrade names with `|`, for example `Tow Package|Bed Liner`. Condition defaults to used. Use `new` for new vehicles and `certified` for certified used vehicles. New listings can leave mileage blank. The local price comparison uses at least three other same-condition, make, model, year, trim, and drivetrain listings within 25,000 odometer miles where mileage is known. Include nearby listings above your budget in the CSV so they can count as comparables.
+
+MarketCheck remains an explicit alternative for development or evaluation. Its [Free plan](https://developers.marketcheck.com/pricing) allows 500 calls per month with a 100-mile radius limit. Set `MARKETCHECK_API_KEY` from a Free account and pass `--marketcheck`. The CLI cannot check the plan attached to a key.
+
 ## Repository map
 
 ```

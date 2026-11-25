@@ -43,7 +43,14 @@ def main(argv: list[str] | None = None) -> int:
     mo = sub.add_parser("monitor", help="drift report over recent prediction traffic")
     mo.add_argument("--hours", type=int, default=168)
 
+    from . import deals
+
+    deal_parser = sub.add_parser("deals", help="find and rank nearby new and used vehicles against comparable asking prices")
+    deals.add_arguments(deal_parser)
+
     a = ap.parse_args(argv)
+    if a.cmd == "deals":
+        return deals.run(a, deal_parser)
     if a.cmd == "benchmark":
         from .benchmark import run_benchmark
         from .config import load_config
