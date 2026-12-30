@@ -70,6 +70,43 @@ def observe(path: Path, offers: list[tuple[str, str, float]], timestamp: str) ->
     return observations
 
 
+def observe_listings(path: Path, listings: list[dict], timestamp: str) -> None:
+    """Persist full listing snapshots in SQLite for historical comping and ML ingestion."""
+    if not listings:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(path, timeout=10)) as db, db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS listing_snapshots (
+                vin TEXT, dealer TEXT, year INTEGER, make TEXT, model TEXT,
+                trim TEXT, drivetrain TEXT, condition TEXT, mileage INTEGER,
+                price REAL, dealer_zip TEXT, first_seen TEXT, last_seen TEXT,
+                PRIMARY KEY(vin, dealer)
+            )
+        """)
+        db.execute("BEGIN IMMEDIATE")
+        for row in listings:
+            vin = str(row.get("vin") or "").strip().upper()
+            dealer = dealer_key(str(row.get("dealer") or ""))
+            if not vin or not dealer:
+                continue
+            db.execute("""
+                INSERT INTO listing_snapshots VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(vin, dealer) DO UPDATE SET
+                    price = excluded.price,
+                    mileage = COALESCE(excluded.mileage, listing_snapshots.mileage),
+                    drivetrain = CASE WHEN excluded.drivetrain != '' THEN excluded.drivetrain ELSE listing_snapshots.drivetrain END,
+                    trim = CASE WHEN excluded.trim != '' THEN excluded.trim ELSE listing_snapshots.trim END,
+                    first_seen = min(listing_snapshots.first_seen, excluded.first_seen),
+                    last_seen = max(listing_snapshots.last_seen, excluded.last_seen)
+            """, (
+                vin, dealer, row.get("year"), row.get("make"), row.get("model"),
+                row.get("trim") or "", row.get("drivetrain") or "", row.get("condition") or "used",
+                row.get("mileage"), row.get("price"), row.get("dealer_zip") or "",
+                timestamp, timestamp,
+            ))
+
+
 def write_report(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:

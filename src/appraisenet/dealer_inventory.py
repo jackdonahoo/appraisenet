@@ -52,7 +52,28 @@ def check_detail(item: dict) -> dict | None:
             "price_evidence": "advertised price in CarChat VIN description"}
 
 
-def query_dealer_inventory(dealer: dict, dealer_ids: list[str], models: list[str], checks: int) -> tuple[list[dict], dict]:
+def _trim_priority(item: dict, preferred_trims: frozenset[str] = frozenset()) -> tuple[int, int]:
+    name = str(item.get("name") or "")
+    norm = " ".join(re.findall(r"[a-z0-9]+", name.casefold()))
+    if preferred_trims and any(trim in norm for trim in preferred_trims):
+        return (0, 0)
+    # Balance popular truck trims rather than starving TRD Off-Road, TRD Sport, or Limited behind SR/SR5.
+    if re.search(r"\bTRD\s+(?:Off[- ]Road|Sport|Pro)\b", name, re.I):
+        return (1, 0)
+    if re.search(r"\b(?:SR5|Limited|Platinum|1794)\b", name, re.I):
+        return (1, 1)
+    if re.search(r"\bSR\b", name, re.I):
+        return (1, 2)
+    return (2, 0)
+
+
+def query_dealer_inventory(
+    dealer: dict,
+    dealer_ids: list[str],
+    models: list[str],
+    checks: int,
+    preferred_trims: frozenset[str] = frozenset(),
+) -> tuple[list[dict], dict]:
     inventory = {}
     errors = set()
     for model in models:
@@ -88,8 +109,7 @@ def query_dealer_inventory(dealer: dict, dealer_ids: list[str], models: list[str
     checked = 0
     for model in models:
         targets = [item for item in missing if str(item.get("model")).casefold() == model.casefold()]
-        # Lower trims tend to sell for less. Inventory order breaks ties within that group.
-        targets.sort(key=lambda item: not re.search(r"\bSR5?\b", str(item.get("name") or ""), re.I))
+        targets.sort(key=lambda item: _trim_priority(item, preferred_trims))
         for item in targets[:checks]:
             checked += 1
             try:
@@ -113,7 +133,12 @@ def query_dealer_inventory(dealer: dict, dealer_ids: list[str], models: list[str
     return priced, audit
 
 
-def fetch_new_inventory(roster: list[dict], models: list[str], checks: int) -> tuple[list[dict], list[dict]]:
+def fetch_new_inventory(
+    roster: list[dict],
+    models: list[str],
+    checks: int,
+    preferred_trims: frozenset[str] = frozenset(),
+) -> tuple[list[dict], list[dict]]:
     if not roster:
         return [], []
     directory = carchat_get("dealers")["dealers"]
@@ -129,7 +154,7 @@ def fetch_new_inventory(roster: list[dict], models: list[str], checks: int) -> t
         # Prefer the current dealership name over older aliases for the same physical lot.
         preferred = [entry for entry in matches if dealer_key(entry["name"]) == dealer_key(dealer["name"])]
         ids = sorted({entry["id"] for entry in (preferred or matches)})
-        rows, audit = query_dealer_inventory(dealer, ids, models, checks)
+        rows, audit = query_dealer_inventory(dealer, ids, models, checks, preferred_trims=preferred_trims)
         return [{**row, "dealer_name": dealer["name"], "dealer_zip": dealer["zip"], "distance_miles": dealer["distance_miles"]}
                 for row in rows], audit
 
